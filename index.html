@@ -8,7 +8,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
-  <!-- Icône d'onglet et d'accueil : écusson Rieumes -->
   <link rel="icon" type="image/png" href="logo.png" />
   <link rel="apple-touch-icon" href="logo.png" />
   <style>
@@ -109,7 +108,6 @@
       display: block;
     }
 
-    /* BOUTON INSTALLATION PWA */
     .install-btn {
       display: none;
       background: rgba(59, 130, 246, 0.15);
@@ -156,6 +154,16 @@
       border-color: var(--accent-blue);
       color: #fff;
       font-weight: 600;
+    }
+
+    /* TITRES DE SECTIONS */
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 12px;
     }
 
     /* GRILLE DES APPLICATIONS */
@@ -223,6 +231,113 @@
       white-space: nowrap;
     }
 
+    /* SOUS-DOSSIERS DRIVE & DOCUMENTS */
+    .drive-folders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .drive-folder-box {
+      background: rgba(19, 28, 49, 0.45);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .folder-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(35, 49, 82, 0.7);
+    }
+
+    .folder-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .folder-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      font-weight: 600;
+    }
+
+    .drive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .drive-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .drive-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    .drive-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .drive-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .drive-info {
+      min-width: 0;
+    }
+
+    .drive-info h4 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drive-info span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drive-arrow {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
     /* PIED DE PAGE */
     footer {
       max-width: 960px;
@@ -236,11 +351,21 @@
       color: var(--text-muted);
     }
 
+    @media (max-width: 760px) {
+      .drive-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 640px) {
       body { padding: 16px; }
       .apps-grid {
         grid-template-columns: 1fr;
         gap: 12px;
+      }
+      .drive-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
       }
       .app-card { padding: 18px; }
       .app-tag { display: none; }
@@ -273,7 +398,17 @@
       </div>
     </header>
 
-    <main class="apps-grid" id="apps-grid"></main>
+    <!-- 1. APPLICATIONS WEB -->
+    <section>
+      <div class="section-title">Applications</div>
+      <main class="apps-grid" id="apps-grid"></main>
+    </section>
+
+    <!-- 2. DOSSIERS & FICHIERS GOOGLE DRIVE -->
+    <section id="drive-section">
+      <div class="section-title">Raccourcis Drive & Documents</div>
+      <div class="drive-folders-stack" id="drive-folders"></div>
+    </section>
   </div>
 
   <footer>
@@ -283,7 +418,7 @@
 
   <script>
     // =========================================================================
-    // LISTE DE TES APPLICATIONS (Ajoute simplement un bloc ici pour une nouvelle appli)
+    // 1. LISTE DE TES APPLICATIONS WEB
     // =========================================================================
     const MES_APPLIS = [
       {
@@ -320,17 +455,74 @@
       }
     ];
 
+    // =========================================================================
+    // 2. RACCOURCIS GOOGLE DRIVE CLASSÉS PAR SOUS-DOSSIER
+    // =========================================================================
+    const MES_DOSSIERS_DRIVE = [
+      {
+        dossier: "Calendrier",
+        categorie: "Amicale",
+        iconeDossier: "📅",
+        liens: [
+          {
+            titre: "Retours calendrier",
+            sousTitre: "Suivi encaissements & tournées",
+            url: "https://docs.google.com/spreadsheets/d/1-xnXDRjPNlYbp5pVjG17Xw3Op1dl8mj13uKxMKWbBEw/edit?gid=797324637#gid=797324637",
+            icone: "📊"
+          },
+          {
+            titre: "SumUp",
+            sousTitre: "Encaissements carte bancaire",
+            url: "https://docs.google.com/spreadsheets/d/1QXkfI3JDWAwQ_v9FhyiZSJOLhWxv_Ozm14nsfzlPP6w/edit?gid=0#gid=0",
+            icone: "💳"
+          },
+          {
+            titre: "Mes calendriers",
+            sousTitre: "Suivi personnel des tournées",
+            url: "https://docs.google.com/spreadsheets/d/13n5XhI84UBxkMHcANZeR9GQ-Fxp3TWmoE6kLVcrLmOE/edit?gid=0#gid=0",
+            icone: "📊"
+          }
+        ]
+      },
+      {
+        dossier: "Amicale — Documents",
+        categorie: "Amicale",
+        iconeDossier: "📂",
+        liens: [
+          {
+            titre: "Amicalistes",
+            sousTitre: "Liste des membres & statuts",
+            url: "https://docs.google.com/spreadsheets/d/1JwNoLxWcX3eJKrs5yXvAKtXO_8vWk_ZqvjKVNu4P1Ng/edit?gid=1861738189#gid=1861738189",
+            icone: "👥"
+          },
+          {
+            titre: "Règlement intérieur",
+            sousTitre: "Document officiel Amicale",
+            url: "https://docs.google.com/document/d/1xkDEEETX1lPZev458VRfDac1XHrlv6yJ/edit",
+            icone: "📄"
+          },
+          {
+            titre: "Dossier Dons & Solidarité",
+            sousTitre: "Reçus PDF & sauvegardes Drive",
+            url: "https://drive.google.com/drive/folders/105xbLISyYPwtzJKcHxQx_D-pG1EBqH2y",
+            icone: "📁"
+          }
+        ]
+      }
+    ];
+
     let filtreActif = "TOUS";
 
-    function afficherApplis() {
+    function afficherContenu() {
+      // 1. Applications
       const grid = document.getElementById("apps-grid");
       grid.innerHTML = "";
 
-      const liste = MES_APPLIS.filter(
+      const listeApplis = MES_APPLIS.filter(
         appli => filtreActif === "TOUS" || appli.categorie === filtreActif
       );
 
-      liste.forEach(appli => {
+      listeApplis.forEach(appli => {
         const card = document.createElement("a");
         card.href = appli.url;
         card.target = "_blank";
@@ -349,27 +541,85 @@
         `;
         grid.appendChild(card);
       });
+
+      // 2. Sous-dossiers Drive
+      const driveSection = document.getElementById("drive-section");
+      const foldersContainer = document.getElementById("drive-folders");
+      foldersContainer.innerHTML = "";
+
+      const dossiersFiltres = MES_DOSSIERS_DRIVE.filter(
+        bloc => filtreActif === "TOUS" || bloc.categorie === filtreActif
+      );
+
+      if (dossiersFiltres.length === 0) {
+        driveSection.style.display = "none";
+        return;
+      }
+
+      driveSection.style.display = "block";
+
+      dossiersFiltres.forEach(bloc => {
+        const folderBox = document.createElement("div");
+        folderBox.className = "drive-folder-box";
+
+        const header = document.createElement("div");
+        header.className = "folder-header";
+        header.innerHTML = `
+          <div class="folder-name">
+            <span>${bloc.iconeDossier || "📁"}</span>
+            <span>${bloc.dossier}</span>
+          </div>
+          <span class="folder-badge">${bloc.categorie}</span>
+        `;
+
+        const cardsGrid = document.createElement("div");
+        cardsGrid.className = "drive-grid";
+
+        bloc.liens.forEach(lien => {
+          const link = document.createElement("a");
+          link.href = lien.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "drive-card";
+
+          link.innerHTML = `
+            <div class="drive-left">
+              <span class="drive-icon">${lien.icone || "🔗"}</span>
+              <div class="drive-info">
+                <h4>${lien.titre}</h4>
+                <span>${lien.sousTitre || ""}</span>
+              </div>
+            </div>
+            <span class="drive-arrow">↗</span>
+          `;
+          cardsGrid.appendChild(link);
+        });
+
+        folderBox.appendChild(header);
+        folderBox.appendChild(cardsGrid);
+        foldersContainer.appendChild(folderBox);
+      });
     }
 
+    // Filtres
     document.querySelectorAll(".filter-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         filtreActif = btn.dataset.filter;
-        afficherApplis();
+        afficherContenu();
       });
     });
 
+    // Date du jour
     const options = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
     const dateStr = new Date().toLocaleDateString("fr-FR", options);
     document.getElementById("current-date").textContent =
       dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
 
-    afficherApplis();
+    afficherContenu();
 
-    // =========================================================================
-    // ENREGISTREMENT PWA & BOUTON D'INSTALLATION
-    // =========================================================================
+    // PWA
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(err => {
