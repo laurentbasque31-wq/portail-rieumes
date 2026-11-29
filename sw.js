@@ -1,5 +1,5 @@
-const CACHE_NAME = "portail-rieumes-v1";
-const ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "portail-rieumes-v2";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./logo.png", "./SDIS31.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

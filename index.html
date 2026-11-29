@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portail — CIS & Amicale SP Rieumes</title>
   <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <!-- Icône d'onglet et d'accueil : écusson Rieumes -->
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <style>
     :root {
       --bg: #0b1120;
@@ -49,7 +55,7 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       padding-bottom: 18px;
       border-bottom: 1px solid var(--border);
     }
@@ -60,16 +66,12 @@
       gap: 14px;
     }
 
-    .badge-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #dc2626, #991b1b);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    .logo-rieumes {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
     }
 
     .brand h1 {
@@ -81,6 +83,49 @@
     .brand p {
       font-size: 0.85rem;
       color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sdis-badge {
+      background: #ffffff;
+      padding: 5px 10px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo-sdis {
+      height: 36px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* BOUTON INSTALLATION PWA */
+    .install-btn {
+      display: none;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid var(--accent-blue);
+      color: #60a5fa;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .install-btn:hover {
+      background: var(--accent-blue);
+      color: #fff;
     }
 
     /* FILTRE CATÉGORIE */
@@ -199,6 +244,7 @@
       }
       .app-card { padding: 18px; }
       .app-tag { display: none; }
+      .logo-sdis { height: 28px; }
     }
   </style>
 </head>
@@ -207,17 +253,23 @@
   <div class="container">
     <header>
       <div class="brand">
-        <div class="badge-icon">🚒</div>
+        <img src="logo.png" alt="Écusson Sapeurs-Pompiers Rieumes" class="logo-rieumes" />
         <div>
           <h1>Portail Rieumes</h1>
           <p id="current-date">Chargement...</p>
         </div>
       </div>
 
-      <div class="filter-bar">
-        <button class="filter-btn active" data-filter="TOUS">Tout</button>
-        <button class="filter-btn" data-filter="Amicale">Amicale</button>
-        <button class="filter-btn" data-filter="CIS Rieumes">CIS Rieumes</button>
+      <div class="header-right">
+        <button class="install-btn" id="btn-install">📲 Installer l'appli</button>
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="TOUS">Tout</button>
+          <button class="filter-btn" data-filter="Amicale">Amicale</button>
+          <button class="filter-btn" data-filter="CIS Rieumes">CIS Rieumes</button>
+        </div>
+        <div class="sdis-badge">
+          <img src="SDIS31.png" alt="Logo SDIS 31 Sapeurs-pompiers" class="logo-sdis" />
+        </div>
       </div>
     </header>
 
@@ -314,6 +366,36 @@
       dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
 
     afficherApplis();
+
+    // =========================================================================
+    // ENREGISTREMENT PWA & BOUTON D'INSTALLATION
+    // =========================================================================
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(err => {
+          console.log("Service Worker non enregistré :", err);
+        });
+      });
+    }
+
+    let deferredPrompt;
+    const btnInstall = document.getElementById("btn-install");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      btnInstall.style.display = "inline-block";
+    });
+
+    btnInstall.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === "accepted") {
+        btnInstall.style.display = "none";
+      }
+      deferredPrompt = null;
+    });
   </script>
 </body>
 </html>
