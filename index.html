@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portail — CIS & Amicale SP Rieumes</title>
+  <meta name="theme-color" content="#0b1120" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-hover: #1a2642;
+      --border: #233152;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #3b82f6;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 20px;
+    }
+
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* EN-TÊTE */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .badge-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* FILTRE CATÉGORIE */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* GRILLE DES APPLICATIONS */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .app-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .app-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent-blue);
+      transform: translateY(-2px);
+    }
+
+    .app-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .app-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      flex-shrink: 0;
+    }
+
+    .app-info h3 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .app-info p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .app-tag {
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* PIED DE PAGE */
+    footer {
+      max-width: 960px;
+      width: 100%;
+      margin: 32px auto 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 16px; }
+      .apps-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .app-card { padding: 18px; }
+      .app-tag { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="badge-icon">🚒</div>
+        <div>
+          <h1>Portail Rieumes</h1>
+          <p id="current-date">Chargement...</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="TOUS">Tout</button>
+        <button class="filter-btn" data-filter="Amicale">Amicale</button>
+        <button class="filter-btn" data-filter="CIS Rieumes">CIS Rieumes</button>
+      </div>
+    </header>
+
+    <main class="apps-grid" id="apps-grid"></main>
+  </div>
+
+  <footer>
+    <span>CIS & Amicale SP Rieumes</span>
+    <span>adj Laurent Basque</span>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // LISTE DE TES APPLICATIONS (Ajoute simplement un bloc ici pour une nouvelle appli)
+    // =========================================================================
+    const MES_APPLIS = [
+      {
+        titre: "Trésorerie Amicale",
+        description: "Comptabilité, soldes des comptes & mouvements",
+        url: "https://amicalepompiersderieumes-boop.github.io/tresorerie-sp-rieumes/",
+        categorie: "Amicale",
+        icone: "💰",
+        couleurFond: "rgba(16, 185, 129, 0.15)"
+      },
+      {
+        titre: "Foyer & Commandes",
+        description: "Gestion du stock, alertes & bons fournisseurs",
+        url: "https://laurentbasque31-wq.github.io/foyer-amicale/",
+        categorie: "Amicale",
+        icone: "🍻",
+        couleurFond: "rgba(245, 158, 11, 0.15)"
+      },
+      {
+        titre: "Vérifications Véhicules",
+        description: "Suivi hebdo & mensuel des engins du centre",
+        url: "https://cisrieumesvehicules-afk.github.io/cis-rieumes-verif/",
+        categorie: "CIS Rieumes",
+        icone: "🚒",
+        couleurFond: "rgba(239, 68, 68, 0.15)"
+      },
+      {
+        titre: "Habillement & EPI",
+        description: "Bons lavage/réparation SDIS 31 & stock tampon",
+        url: "https://laurentbasque31-wq.github.io/habillement-cis-rieumes/",
+        categorie: "CIS Rieumes",
+        icone: "🧥",
+        couleurFond: "rgba(59, 130, 246, 0.15)"
+      }
+    ];
+
+    let filtreActif = "TOUS";
+
+    function afficherApplis() {
+      const grid = document.getElementById("apps-grid");
+      grid.innerHTML = "";
+
+      const liste = MES_APPLIS.filter(
+        appli => filtreActif === "TOUS" || appli.categorie === filtreActif
+      );
+
+      liste.forEach(appli => {
+        const card = document.createElement("a");
+        card.href = appli.url;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+        card.className = "app-card";
+
+        card.innerHTML = `
+          <div class="app-left">
+            <div class="app-icon" style="background: ${appli.couleurFond};">${appli.icone}</div>
+            <div class="app-info">
+              <h3>${appli.titre}</h3>
+              <p>${appli.description}</p>
+            </div>
+          </div>
+          <span class="app-tag">${appli.categorie} ↗</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        filtreActif = btn.dataset.filter;
+        afficherApplis();
+      });
+    });
+
+    const options = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
+    const dateStr = new Date().toLocaleDateString("fr-FR", options);
+    document.getElementById("current-date").textContent =
+      dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+
+    afficherApplis();
+  </script>
+</body>
+</html>
