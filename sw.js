@@ -1,4 +1,4 @@
-const CACHE_NAME = "portail-rieumes-v3";
+const CACHE_NAME = "portail-rieumes-v4";
 const ASSETS = [
   "./",
   "./index.html",
